@@ -57,7 +57,10 @@ def scrape():
             filename = documents_get_html(keyval)
             with open(filename) as f2:
                 soup = BeautifulSoup(f2, "html.parser")
-            td = soup.select("table#Documents > tr > td:nth-of-type(5)")[0]
+            try:
+                td = soup.select("table#Documents > tr > td:nth-of-type(5)")[0]
+            except IndexError:
+                continue
             a = td.select("a")[0]
             url = a.attrs["href"]
             url = base_url + url
