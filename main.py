@@ -8,6 +8,9 @@ import pandas
 import requests
 from bs4 import BeautifulSoup
 
+cookies = {"JSESSIONID": ""}
+csrf = ""
+
 base_url = "https://publicaccess.carlisle.gov.uk"
 
 
@@ -34,7 +37,7 @@ def scrape():
             for subtab, tablename in {
                 "summary": "simpleDetailsTable",
                 "details": "applicationDetails",
-                # "documents": "Documents",
+                "dates": "simpleDetailsTable",
             }.items():
                 filename = summary_get_html(keyval, subtab)
                 with open(filename) as f1:
@@ -53,6 +56,7 @@ def scrape():
             df = df.loc[:, ~df.columns.duplicated()].copy()
             print(df)
             dfs_ += [df]
+            continue
 
             filename = documents_get_html(keyval)
             with open(filename) as f2:
@@ -70,10 +74,6 @@ def scrape():
 
 
 def download_pdf(url):
-    cookies = {
-        "JSESSIONID": "uQyeOwSoeKGoX5tkWgLoTQSWqtulkfu4rBnFENO_.carlidoxpadmz",
-    }
-
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -106,10 +106,6 @@ def download_pdf(url):
 
 
 def documents_get_html(keyval):
-    cookies = {
-        "JSESSIONID": "uQyeOwSoeKGoX5tkWgLoTQSWqtulkfu4rBnFENO_.carlidoxpadmz",
-    }
-
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -138,8 +134,7 @@ def documents_get_html(keyval):
     }
 
     data = {
-        "org.apache.struts.taglib.html.TOKEN": "a3b4be70818ec8f049d0fc94f766c13f",
-        "_csrf": "ad58f439-4a58-4be6-a333-f242c6a0a804",
+        "_csrf": csrf,
         "resetFilter": "false",
         "reloadDocTypes": "false",
         "filterType": "documentType",
@@ -162,10 +157,6 @@ def documents_get_html(keyval):
 
 
 def summary_get_html(keyval, subtab):
-    cookies = {
-        "JSESSIONID": "uQyeOwSoeKGoX5tkWgLoTQSWqtulkfu4rBnFENO_.carlidoxpadmz",
-    }
-
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -204,10 +195,6 @@ def summary_get_html(keyval, subtab):
 
 
 def search_get_html(page):
-    cookies = {
-        "JSESSIONID": "uQyeOwSoeKGoX5tkWgLoTQSWqtulkfu4rBnFENO_.carlidoxpadmz",
-    }
-
     headers = {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -235,7 +222,7 @@ def search_get_html(page):
     }
 
     data = {
-        "_csrf": "ad58f439-4a58-4be6-a333-f242c6a0a804",
+        "_csrf": csrf,
         "searchCriteria.reference": "",
         "searchCriteria.planningPortalReference": "",
         "searchCriteria.alternativeReference": "",
